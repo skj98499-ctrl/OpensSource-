@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 import Navbar from "@/components/layout/Navbar";
+import Providers from "@/components/layout/Providers";
 
 export const metadata: Metadata = {
   title: "Open Source Project Explorer",
@@ -21,9 +22,10 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body>
-        <Navbar />
-
-        {children}
+        <Providers>
+          <Navbar />
+          {children}
+        </Providers>
       </body>
     </html>
   );

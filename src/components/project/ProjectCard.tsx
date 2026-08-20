@@ -1,5 +1,6 @@
 import BookmarkButton from "@/components/project/BookmarkButton";
 import DifficultyBadge from "@/components/project/DifficultyBadge";
+import ProjectMeta from "@/components/project/ProjectMeta";
 import TechnologyTags from "@/components/project/TechnologyTags";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
@@ -13,27 +14,28 @@ type ProjectCardProps = {
 
 const ProjectCard = ({ project }: ProjectCardProps) => {
   return (
-    <Card hover>
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">
+    <Card hover className="overflow-hidden">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-medium text-gray-500 dark:text-gray-400">
             {project.domain}
           </p>
 
-          <h2 className="mt-2 min-h-[3.5rem] text-xl font-bold leading-7 text-gray-900 dark:text-white">
+          <h2 className="mt-2 line-clamp-2 text-lg font-bold leading-7 text-gray-900 dark:text-white sm:text-xl">
             {project.name}
           </h2>
         </div>
 
-        <DifficultyBadge difficulty={project.difficulty} />
+        <DifficultyBadge difficulty={project.difficulty} size="sm" />
       </div>
 
-      <p className="mt-4 min-h-[4.5rem] text-sm leading-6 text-gray-600 dark:text-gray-300">
+      <p className="mt-4 line-clamp-3 text-sm leading-6 text-gray-600 dark:text-gray-300">
         {project.description}
       </p>
 
       <TechnologyTags
         technologies={project.technologies}
+        maxVisible={4}
         className="mt-5"
       />
 
@@ -49,27 +51,14 @@ const ProjectCard = ({ project }: ProjectCardProps) => {
 
       <CardFooter>
         <CardDivider>
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-              ★ {project.stars.toLocaleString()}
-            </span>
-
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              Added{" "}
-              {new Date(project.dateAdded).toLocaleDateString("en-IN", {
-                day: "numeric",
-                month: "short",
-                year: "numeric",
-              })}
-            </span>
-          </div>
+          <ProjectMeta stars={project.stars} dateAdded={project.dateAdded} />
         </CardDivider>
 
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <Button
             href={`/projects/${project.id}`}
             fullWidth
-            className="flex-1 text-center"
+            className="min-h-11 flex-1 text-center"
           >
             View Project
           </Button>

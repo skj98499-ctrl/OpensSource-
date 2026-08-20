@@ -8,7 +8,14 @@ export function Skeleton({ className }: SkeletonProps) {
   return (
     <div
       className={cn(
-        "animate-pulse rounded-lg bg-gray-200 dark:bg-gray-800",
+        `
+          rounded-lg bg-gray-200 dark:bg-gray-800
+          motion-safe:animate-shimmer
+          motion-safe:bg-[length:200%_100%]
+          motion-safe:bg-gradient-to-r
+          motion-safe:from-gray-200 motion-safe:via-gray-100 motion-safe:to-gray-200
+          dark:motion-safe:from-gray-800 dark:motion-safe:via-gray-700 dark:motion-safe:to-gray-800
+        `,
         className
       )}
       aria-hidden="true"
@@ -52,8 +59,8 @@ export function ProjectCardSkeleton() {
           <Skeleton className="h-4 w-24" />
         </div>
         <div className="mt-5 flex gap-2">
-          <Skeleton className="h-10 flex-1 rounded-lg" />
-          <Skeleton className="h-10 w-24 rounded-lg" />
+          <Skeleton className="h-11 flex-1 rounded-lg" />
+          <Skeleton className="h-11 w-24 rounded-lg" />
         </div>
       </div>
     </div>
@@ -64,9 +71,7 @@ type ProjectGridSkeletonProps = {
   count?: number;
 };
 
-export function ProjectGridSkeleton({
-  count = 6,
-}: ProjectGridSkeletonProps) {
+export function ProjectGridSkeleton({ count = 6 }: ProjectGridSkeletonProps) {
   return (
     <div
       className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
@@ -101,18 +106,5 @@ export function ProjectsPageSkeleton() {
         <ProjectGridSkeleton count={6} />
       </div>
     </section>
-  );
-}
-
-export function HomePageSkeleton() {
-  return (
-    <div aria-busy="true" aria-label="Loading page">
-      <section className="mx-auto flex min-h-[calc(100vh-73px)] max-w-7xl flex-col items-center justify-center px-6 py-20">
-        <Skeleton className="h-9 w-56 rounded-full" />
-        <Skeleton className="mt-6 h-14 w-full max-w-2xl" />
-        <Skeleton className="mt-4 h-6 w-full max-w-xl" />
-        <Skeleton className="mt-8 h-12 w-40 rounded-lg" />
-      </section>
-    </div>
   );
 }

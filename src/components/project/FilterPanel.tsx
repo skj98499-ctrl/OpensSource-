@@ -8,24 +8,23 @@ import {
 } from "react";
 
 import SearchBar from "@/components/project/SearchBar";
-import Badge from "@/components/ui/Badge";
-import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
 import { Select } from "@/components/ui/Input";
+
+import {
+  DIFFICULTIES,
+  SORT_LABELS,
+  type SortOption,
+} from "@/lib/projectFilters";
+
 import { cn } from "@/lib/cn";
 
-export type SortOption =
-  | "relevance"
-  | "stars-desc"
-  | "stars-asc"
-  | "date-desc";
+export type { SortOption };
 
 type FilterPanelProps = {
   searchQuery: string;
   selectedDomain: string;
   selectedTechnologies: string[];
   selectedDifficulty: string;
-  beginnerOnly: boolean;
   sortOption: SortOption;
 
   domains: string[];
@@ -33,90 +32,54 @@ type FilterPanelProps = {
 
   onSearchChange: (value: string) => void;
   onDomainChange: (value: string) => void;
-  onTechnologyChange: (
-    technology: string
-  ) => void;
-  onDifficultyChange: (
-    value: string
-  ) => void;
-  onBeginnerChange: (
-    checked: boolean
-  ) => void;
-  onSortChange: (
-    value: SortOption
-  ) => void;
-  onRemoveTechnology: (
-    technology: string
-  ) => void;
-  onClearFilters: () => void;
+  onTechnologyChange: (technology: string) => void;
+  onDifficultyChange: (value: string) => void;
+  onSortChange: (value: SortOption) => void;
 
-  hasActiveFilters: boolean;
+  searchInputRef?: React.RefObject<HTMLInputElement | null>;
 };
-
-const difficulties = [
-  "All",
-  "Beginner",
-  "Intermediate",
-  "Advanced",
-];
 
 export default function FilterPanel({
   searchQuery,
   selectedDomain,
   selectedTechnologies,
   selectedDifficulty,
-  beginnerOnly,
   sortOption,
+
   domains,
   technologies,
+
   onSearchChange,
   onDomainChange,
   onTechnologyChange,
   onDifficultyChange,
-  onBeginnerChange,
   onSortChange,
-  onRemoveTechnology,
-  onClearFilters,
-  hasActiveFilters,
-}: FilterPanelProps) {
-  const [
-    technologyOpen,
-    setTechnologyOpen,
-  ] = useState(false);
 
-  const [
-    technologySearch,
-    setTechnologySearch,
-  ] = useState("");
+  searchInputRef,
+}: FilterPanelProps) {
+  const [technologyOpen, setTechnologyOpen] =
+    useState(false);
+
+  const [technologySearch, setTechnologySearch] =
+    useState("");
 
   const technologyRef =
     useRef<HTMLDivElement>(null);
 
-  /* ========================================
-     FILTER TECHNOLOGIES
-  ======================================== */
+  const filteredTechnologies = useMemo(() => {
+    const query =
+      technologySearch.toLowerCase().trim();
 
-  const filteredTechnologies =
-    useMemo(() => {
-      const query =
-        technologySearch
-          .toLowerCase()
-          .trim();
+    if (!query) {
+      return technologies;
+    }
 
-      if (!query) {
-        return technologies;
-      }
-
-      return technologies.filter(
-        (technology) =>
-          technology
-            .toLowerCase()
-            .includes(query)
-      );
-    }, [
-      technologies,
-      technologySearch,
-    ]);
+    return technologies.filter((technology) =>
+      technology
+        .toLowerCase()
+        .includes(query)
+    );
+  }, [technologies, technologySearch]);
 
   /* ========================================
      CLOSE TECHNOLOGY DROPDOWN
@@ -150,7 +113,7 @@ export default function FilterPanel({
   }, []);
 
   /* ========================================
-     CLOSE DROPDOWN WITH ESCAPE
+     CLOSE WITH ESCAPE
   ======================================== */
 
   useEffect(() => {
@@ -179,599 +142,437 @@ export default function FilterPanel({
     };
   }, [technologyOpen]);
 
-  /* ========================================
-     PAGE
-  ======================================== */
-
   return (
-    <div className="mt-7">
+    <div className="space-y-4">
+      {/* ========================================
+          SEARCH
+      ======================================== */}
+
+      <SearchBar
+        ref={searchInputRef}
+        value={searchQuery}
+        onChange={onSearchChange}
+      />
+
+      {/* ========================================
+          FILTERS
+      ======================================== */}
+
       <div
         className="
-          rounded-2xl
-          border
-          border-gray-200
-          bg-white/95
-          p-3
-          shadow-sm
-          backdrop-blur
-          transition-colors
-          duration-200
-
-          dark:border-gray-800
-          dark:bg-gray-900/95
-          dark:shadow-black/20
-
-          sm:p-5
+          grid
+          gap-3
+          sm:grid-cols-2
+          lg:grid-cols-4
         "
       >
         {/* ========================================
-            SEARCH
+            DOMAIN
         ======================================== */}
 
-        <SearchBar
-          value={searchQuery}
-          onChange={onSearchChange}
-        />
+        <Select
+          label="Domain"
+          id="domain"
+          value={selectedDomain}
+          onChange={(event) =>
+            onDomainChange(
+              event.target.value
+            )
+          }
+        >
+          {domains.map((domain) => (
+            <option
+              key={domain}
+              value={domain}
+            >
+              {domain}
+            </option>
+          ))}
+        </Select>
 
         {/* ========================================
-            FILTER CONTROLS
+            TECHNOLOGY
         ======================================== */}
 
         <div
-          className="
-            mt-4
-            grid
-            gap-3
-
-            sm:grid-cols-2
-            lg:grid-cols-[1fr_1.4fr_1fr_1fr_auto]
-          "
+          ref={technologyRef}
+          className="relative"
         >
-          {/* DOMAIN */}
+          <label
+            htmlFor="technology-filter"
+            className="
+              mb-1.5
+              block
+              text-xs
+              font-semibold
+              uppercase
+              tracking-wide
+              text-gray-500
+              dark:text-gray-400
+            "
+          >
+            Technology
+          </label>
 
-          <Select
-            label="Domain"
-            id="domain"
-            value={selectedDomain}
-            onChange={(event) =>
-              onDomainChange(
-                event.target.value
+          <button
+            id="technology-filter"
+            type="button"
+            onClick={() =>
+              setTechnologyOpen(
+                (open) => !open
               )
             }
+            aria-expanded={technologyOpen}
+            aria-haspopup="listbox"
+            className="
+              flex
+              h-11
+              w-full
+              items-center
+              justify-between
+              rounded-lg
+              border
+              border-gray-300
+              bg-gray-50
+              px-3
+              text-sm
+              text-gray-800
+              outline-none
+              transition-all
+              duration-150
+
+              hover:border-gray-400
+
+              focus:border-gray-900
+              focus:ring-2
+              focus:ring-gray-900/10
+
+              dark:border-gray-700
+              dark:bg-gray-950
+              dark:text-gray-100
+
+              dark:hover:border-gray-600
+              dark:hover:bg-gray-900
+
+              dark:focus:border-gray-500
+              dark:focus:bg-gray-950
+              dark:focus:ring-gray-400/20
+
+              sm:h-10
+            "
           >
-            {domains.map((domain) => (
-              <option
-                key={domain}
-                value={domain}
-              >
-                {domain}
-              </option>
-            ))}
-          </Select>
+            <span className="truncate">
+              {selectedTechnologies.length ===
+              0
+                ? "All technologies"
+                : `${selectedTechnologies.length} selected`}
+            </span>
 
-          {/* TECHNOLOGY */}
-
-          <div
-            ref={technologyRef}
-            className="relative"
-          >
-            <label
-              htmlFor="technology-filter"
-              className="
-                mb-1.5
-                block
-                text-xs
-                font-semibold
-                uppercase
-                tracking-wide
-                text-gray-500
-
-                dark:text-gray-400
-              "
+            <svg
+              className={cn(
+                "ml-2 h-4 w-4 shrink-0 transition-transform duration-200",
+                technologyOpen &&
+                  "rotate-180"
+              )}
+              viewBox="0 0 20 20"
+              fill="currentColor"
+              aria-hidden="true"
             >
-              Technology
-            </label>
+              <path
+                fillRule="evenodd"
+                d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.51a.75.75 0 01-1.08 1.04l-4.25-4.51a.75.75 0 01.02-1.06z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </button>
 
-            <button
-              id="technology-filter"
-              type="button"
-              onClick={() =>
-                setTechnologyOpen(
-                  (open) => !open
-                )
-              }
-              aria-expanded={
-                technologyOpen
-              }
-              aria-haspopup="listbox"
+          {/* TECHNOLOGY DROPDOWN */}
+
+          {technologyOpen && (
+            <div
               className="
-                flex
-                h-11
-                w-full
-                items-center
-                justify-between
-                rounded-lg
+                absolute
+                left-0
+                right-0
+                top-full
+                z-50
+                mt-2
+                overflow-hidden
+                rounded-xl
                 border
-                border-gray-300
-                bg-gray-50
-                px-3
-                text-sm
-                text-gray-800
-                outline-none
-                transition-all
-                duration-150
-
-                hover:border-gray-400
-                hover:bg-white
-
-                focus:border-gray-900
-                focus:ring-2
-                focus:ring-gray-900/10
+                border-gray-200
+                bg-white
+                shadow-xl
 
                 dark:border-gray-700
-                dark:bg-gray-950
-                dark:text-gray-100
+                dark:bg-gray-900
+                dark:shadow-black/40
 
-                dark:hover:border-gray-600
-                dark:hover:bg-gray-900
+                sm:left-auto
+                sm:w-105
 
-                dark:focus:border-gray-500
-                dark:focus:ring-gray-400/20
-
-                sm:h-10
+                max-sm:max-w-[calc(100vw-2rem)]
               "
             >
-              <span className="truncate">
-                {selectedTechnologies.length ===
-                0
-                  ? "All technologies"
-                  : `${selectedTechnologies.length} selected`}
-              </span>
+              {/* Search technology */}
 
-              <svg
-                className={cn(
-                  "ml-2 h-4 w-4 shrink-0 transition-transform duration-150",
-                  technologyOpen &&
-                    "rotate-180"
-                )}
-                viewBox="0 0 20 20"
-                fill="currentColor"
-                aria-hidden="true"
-              >
-                <path
-                  fillRule="evenodd"
-                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.51a.75.75 0 01-1.08 1.04l-4.25-4.51a.75.75 0 01.02-1.06z"
-                  clipRule="evenodd"
-                />
-              </svg>
-            </button>
-
-            {/* TECHNOLOGY POPOVER */}
-
-            {technologyOpen && (
               <div
                 className="
-                  absolute
-                  left-0
-                  right-0
-                  top-full
-                  z-50
-                  mt-2
-                  overflow-hidden
-                  rounded-xl
-                  border
-                  border-gray-200
-                  bg-white
-                  shadow-xl
-
-                  dark:border-gray-700
-                  dark:bg-gray-900
-                  dark:shadow-black/40
-
-                  sm:left-auto
-                  sm:w-[420px]
-
-                  max-sm:max-w-[calc(100vw-2rem)]
+                  border-b
+                  border-gray-100
+                  p-3
+                  dark:border-gray-800
                 "
               >
-                {/* Search */}
-
-                <div
+                <input
+                  type="search"
+                  value={technologySearch}
+                  onChange={(event) =>
+                    setTechnologySearch(
+                      event.target.value
+                    )
+                  }
+                  placeholder="Search technology..."
+                  autoFocus
                   className="
-                    border-b
-                    border-gray-100
-                    p-3
-
-                    dark:border-gray-800
-                  "
-                >
-                  <Input
-                    type="search"
-                    inputSize="sm"
-                    value={
-                      technologySearch
-                    }
-                    onChange={(event) =>
-                      setTechnologySearch(
-                        event.target.value
-                      )
-                    }
-                    placeholder="Search technology..."
-                    autoFocus
-                    className="h-10 rounded-lg"
-                  />
-                </div>
-
-                {/* Technology list */}
-
-                <div
-                  className="
-                    max-h-64
-                    overflow-y-auto
-                    overscroll-contain
-                    p-2
-
-                    sm:max-h-60
-                  "
-                >
-                  {filteredTechnologies.length >
-                  0 ? (
-                    <div
-                      className="
-                        grid
-                        grid-cols-1
-                        gap-1
-
-                        min-[420px]:grid-cols-2
-                      "
-                    >
-                      {filteredTechnologies.map(
-                        (technology) => {
-                          const isSelected =
-                            selectedTechnologies.includes(
-                              technology
-                            );
-
-                          return (
-                            <label
-                              key={
-                                technology
-                              }
-                              className={cn(
-                                `
-                                  flex
-                                  min-h-11
-                                  cursor-pointer
-                                  items-center
-                                  gap-3
-                                  rounded-lg
-                                  px-3
-                                  py-2.5
-                                  text-sm
-                                  transition-colors
-                                `,
-                                isSelected
-                                  ? `
-                                      bg-gray-100
-                                      text-gray-900
-
-                                      dark:bg-gray-800
-                                      dark:text-white
-                                    `
-                                  : `
-                                      text-gray-700
-                                      hover:bg-gray-50
-
-                                      dark:text-gray-300
-                                      dark:hover:bg-gray-800
-                                    `
-                              )}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={
-                                  isSelected
-                                }
-                                onChange={() =>
-                                  onTechnologyChange(
-                                    technology
-                                  )
-                                }
-                                className="
-                                  h-4
-                                  w-4
-                                  shrink-0
-                                  rounded
-                                  border-gray-300
-                                  accent-gray-900
-
-                                  dark:border-gray-600
-                                  dark:accent-white
-                                "
-                              />
-
-                              <span className="min-w-0 truncate">
-                                {
-                                  technology
-                                }
-                              </span>
-                            </label>
-                          );
-                        }
-                      )}
-                    </div>
-                  ) : (
-                    <p
-                      className="
-                        px-3
-                        py-8
-                        text-center
-                        text-sm
-                        text-gray-500
-
-                        dark:text-gray-400
-                      "
-                    >
-                      No technology found.
-                    </p>
-                  )}
-                </div>
-
-                {/* Footer */}
-
-                <div
-                  className="
-                    flex
-                    items-center
-                    justify-between
-                    border-t
-                    border-gray-100
+                    h-10
+                    w-full
+                    rounded-lg
+                    border
+                    border-gray-300
+                    bg-gray-50
                     px-3
-                    py-2.5
+                    text-sm
+                    text-gray-900
+                    outline-none
 
-                    dark:border-gray-800
+                    focus:border-gray-900
+                    focus:ring-2
+                    focus:ring-gray-900/10
+
+                    dark:border-gray-700
+                    dark:bg-gray-950
+                    dark:text-gray-100
+
+                    dark:focus:border-gray-500
+                    dark:focus:bg-gray-950
+                    dark:focus:ring-gray-400/20
+                  "
+                />
+              </div>
+
+              {/* Technology list */}
+
+              <div
+                className="
+                  max-h-64
+                  overflow-y-auto
+                  overscroll-contain
+                  p-2
+                  sm:max-h-60
+                "
+              >
+                {filteredTechnologies.length >
+                0 ? (
+                  <div
+                    className="
+                      grid
+                      grid-cols-1
+                      gap-1
+                      min-[420px]:grid-cols-2
+                    "
+                  >
+                    {filteredTechnologies.map(
+                      (technology) => {
+                        const isSelected =
+                          selectedTechnologies.includes(
+                            technology
+                          );
+
+                        return (
+                          <label
+                            key={technology}
+                            className={cn(
+                              `
+                                flex
+                                min-h-11
+                                cursor-pointer
+                                items-center
+                                gap-3
+                                rounded-lg
+                                px-3
+                                py-2.5
+                                text-sm
+                                transition-colors
+                              `,
+                              isSelected
+                                ? `
+                                    bg-gray-100
+                                    text-gray-900
+
+                                    dark:bg-gray-800
+                                    dark:text-white
+                                  `
+                                : `
+                                    text-gray-700
+                                    hover:bg-gray-50
+
+                                    dark:text-gray-300
+                                    dark:hover:bg-gray-800
+                                  `
+                            )}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={isSelected}
+                              onChange={() =>
+                                onTechnologyChange(
+                                  technology
+                                )
+                              }
+                              className="
+                                h-4
+                                w-4
+                                shrink-0
+                                rounded
+                                border-gray-300
+                                accent-gray-900
+
+                                dark:border-gray-600
+                                dark:accent-white
+                              "
+                            />
+
+                            <span className="min-w-0 truncate">
+                              {technology}
+                            </span>
+                          </label>
+                        );
+                      }
+                    )}
+                  </div>
+                ) : (
+                  <p
+                    className="
+                      px-3
+                      py-8
+                      text-center
+                      text-sm
+                      text-gray-500
+
+                      dark:text-gray-400
+                    "
+                  >
+                    No technology found.
+                  </p>
+                )}
+              </div>
+
+              {/* Dropdown footer */}
+
+              <div
+                className="
+                  flex
+                  items-center
+                  justify-between
+                  border-t
+                  border-gray-100
+                  px-3
+                  py-2.5
+
+                  dark:border-gray-800
+                "
+              >
+                <span
+                  className="
+                    text-xs
+                    text-gray-500
+                    dark:text-gray-400
                   "
                 >
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {
-                      selectedTechnologies.length
-                    }{" "}
-                    selected
-                  </span>
+                  {
+                    selectedTechnologies.length
+                  }{" "}
+                  selected
+                </span>
 
-                  {technologySearch && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setTechnologySearch(
-                          ""
-                        )
-                      }
-                      className="
-                        text-xs
-                        font-medium
-                        text-gray-600
-                        hover:text-gray-900
+                {technologySearch && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setTechnologySearch("")
+                    }
+                    className="
+                      text-xs
+                      font-medium
+                      text-gray-600
+                      hover:text-gray-900
 
-                        dark:text-gray-400
-                        dark:hover:text-white
-                      "
-                    >
-                      Clear search
-                    </button>
-                  )}
-                </div>
+                      dark:text-gray-400
+                      dark:hover:text-white
+                    "
+                  >
+                    Clear search
+                  </button>
+                )}
               </div>
-            )}
-          </div>
-
-          {/* DIFFICULTY */}
-
-          <Select
-            label="Difficulty"
-            id="difficulty"
-            value={selectedDifficulty}
-            onChange={(event) =>
-              onDifficultyChange(
-                event.target.value
-              )
-            }
-          >
-            {difficulties.map(
-              (difficulty) => (
-                <option
-                  key={difficulty}
-                  value={difficulty}
-                >
-                  {difficulty}
-                </option>
-              )
-            )}
-          </Select>
-
-          {/* SORT */}
-
-          <Select
-            label="Sort"
-            id="sort"
-            value={sortOption}
-            onChange={(event) =>
-              onSortChange(
-                event.target
-                  .value as SortOption
-              )
-            }
-          >
-            <option value="relevance">
-              Relevance
-            </option>
-
-            <option value="stars-desc">
-              Most Stars
-            </option>
-
-            <option value="stars-asc">
-              Least Stars
-            </option>
-
-            <option value="date-desc">
-              Recently Added
-            </option>
-          </Select>
-
-          {/* BEGINNER */}
-
-          <div className="flex items-end">
-            <label
-              className="
-                flex
-                h-11
-                w-full
-                cursor-pointer
-                items-center
-                gap-3
-                rounded-lg
-                border
-                border-gray-300
-                bg-gray-50
-                px-3
-                transition-colors
-
-                hover:border-gray-400
-                hover:bg-white
-
-                dark:border-gray-700
-                dark:bg-gray-950
-                dark:hover:border-gray-600
-                dark:hover:bg-gray-900
-
-                lg:h-10
-                lg:w-auto
-                lg:whitespace-nowrap
-              "
-            >
-              <input
-                type="checkbox"
-                checked={beginnerOnly}
-                onChange={(event) =>
-                  onBeginnerChange(
-                    event.target.checked
-                  )
-                }
-                className="
-                  h-4
-                  w-4
-                  shrink-0
-                  rounded
-                  border-gray-300
-                  accent-gray-900
-
-                  dark:border-gray-600
-                  dark:accent-white
-                "
-              />
-
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
-                Beginner
-              </span>
-            </label>
-          </div>
+            </div>
+          )}
         </div>
 
         {/* ========================================
-            SELECTED TECHNOLOGY CHIPS
+            DIFFICULTY
         ======================================== */}
 
-        {selectedTechnologies.length >
-          0 && (
-          <div
-            className="
-              mt-4
-              flex
-              flex-wrap
-              items-center
-              gap-2
-              border-t
-              border-gray-100
-              pt-4
-
-              dark:border-gray-800
-            "
-          >
-            <span
-              className="
-                mr-1
-                text-xs
-                font-medium
-                text-gray-500
-
-                dark:text-gray-400
-              "
-            >
-              Technology:
-            </span>
-
-            {selectedTechnologies.map(
-              (technology) => (
-                <button
-                  key={technology}
-                  type="button"
-                  onClick={() =>
-                    onRemoveTechnology(
-                      technology
-                    )
-                  }
-                  aria-label={`Remove ${technology} filter`}
-                  className="
-                    inline-flex
-                    min-h-8
-                    items-center
-                    rounded-full
-                    outline-none
-                    transition-opacity
-                    hover:opacity-80
-
-                    focus:ring-2
-                    focus:ring-gray-900
-                    focus:ring-offset-1
-
-                    dark:focus:ring-white
-                  "
-                >
-                  <Badge
-                    variant="dark"
-                    className="gap-1.5"
-                  >
-                    {technology}
-
-                    <span
-                      aria-hidden="true"
-                      className="text-sm leading-none"
-                    >
-                      ×
-                    </span>
-                  </Badge>
-                </button>
-              )
-            )}
-          </div>
-        )}
+        <Select
+          label="Difficulty"
+          id="difficulty"
+          value={selectedDifficulty}
+          onChange={(event) =>
+            onDifficultyChange(
+              event.target.value
+            )
+          }
+        >
+          {DIFFICULTIES.map(
+            (difficulty) => (
+              <option
+                key={difficulty}
+                value={difficulty}
+              >
+                {difficulty}
+              </option>
+            )
+          )}
+        </Select>
 
         {/* ========================================
-            CLEAR FILTERS
+            SORT
         ======================================== */}
 
-        {hasActiveFilters && (
-          <div className="mt-3 flex justify-end">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onClearFilters}
+        <Select
+          label="Sort"
+          id="sort"
+          value={sortOption}
+          onChange={(event) =>
+            onSortChange(
+              event.target.value as SortOption
+            )
+          }
+        >
+          {(
+            Object.keys(
+              SORT_LABELS
+            ) as SortOption[]
+          ).map((option) => (
+            <option
+              key={option}
+              value={option}
             >
-              Clear all filters
-            </Button>
-          </div>
-        )}
+              {SORT_LABELS[option]}
+            </option>
+          ))}
+        </Select>
       </div>
     </div>
   );

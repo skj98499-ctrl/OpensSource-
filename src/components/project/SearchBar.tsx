@@ -1,5 +1,7 @@
 "use client";
 
+import { forwardRef } from "react";
+
 import Input from "@/components/ui/Input";
 
 type SearchBarProps = {
@@ -10,24 +12,32 @@ type SearchBarProps = {
   label?: string;
 };
 
-export default function SearchBar({
-  value,
-  onChange,
-  placeholder = "Search projects...",
-  id = "project-search",
-  label = "Search projects",
-}: SearchBarProps) {
-  return (
-    <Input
-      id={id}
-      type="search"
-      label={label}
-      hideLabel
-      inputSize="lg"
-      value={value}
-      onChange={(event) => onChange(event.target.value)}
-      placeholder={placeholder}
-      icon="⌕"
-    />
-  );
-}
+const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
+  function SearchBar(
+    {
+      value,
+      onChange,
+      placeholder = "Search projects...",
+      id = "project-search",
+      label = "Search projects",
+    },
+    ref
+  ) {
+    return (
+      <Input
+        ref={ref}
+        id={id}
+        type="search"
+        label={label}
+        hideLabel
+        inputSize="lg"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        icon="⌕"
+      />
+    );
+  }
+);
+
+export default SearchBar;

@@ -24,13 +24,12 @@ export default function Card({
     <article
       className={cn(
         `
-          flex flex-col
-          rounded-xl border border-gray-200 bg-white
-          shadow-sm transition-all duration-200
-          dark:border-gray-800 dark:bg-gray-900 dark:shadow-black/20
+          flex flex-col rounded-xl border border-gray-200 bg-white
+          shadow-sm dark:border-gray-800 dark:bg-gray-900 dark:shadow-black/20
         `,
         hover &&
           `
+            motion-safe:transition-all motion-safe:duration-300 motion-safe:ease-out
             hover:-translate-y-1 hover:shadow-md
             dark:hover:border-gray-700 dark:hover:bg-gray-800
           `,
@@ -50,17 +49,10 @@ type CardSectionProps = {
 };
 
 export function CardFooter({ className, children }: CardSectionProps) {
-  return (
-    <div className={cn("mt-auto pt-6", className)}>
-      {children}
-    </div>
-  );
+  return <div className={cn("mt-auto pt-6", className)}>{children}</div>;
 }
 
-export function CardDivider({
-  className,
-  children,
-}: CardSectionProps) {
+export function CardDivider({ className, children }: CardSectionProps) {
   return (
     <div
       className={cn(
